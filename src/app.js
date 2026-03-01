@@ -2,6 +2,7 @@ const express = require('express');
 const authRoutes = require('./routes/authRoutes');
 const entriesRoutes = require('./routes/entriesRoutes');
 const usersRoutes = require('./routes/usersRoutes');
+const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -15,9 +16,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/entries', entriesRoutes);
 app.use('/api/users', usersRoutes);
 
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ message: 'Internal server error' });
-});
+app.use(errorHandler);
 
 module.exports = app;

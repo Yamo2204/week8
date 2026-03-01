@@ -1,26 +1,46 @@
 const express = require('express');
+const { body } = require('express-validator');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
 const userModel = require('../models/userModel');
+const { AppError } = require('../middleware/errors');
+const { handleValidationResult } = require('../middleware/validate');
 
 const router = express.Router();
 
-router.post('/login', async (req, res, next) => {
+const loginValidation = [
+  body('username')
+    .isString()
+    .withMessage('username must be a string')
+    .trim()
+    .notEmpty()
+    .withMessage('username is required')
+    .isLength({ min: 3, max: 50 })
+    .withMessage('username must be between 3 and 50 characters')
+    .escape(),
+  body('password')
+    .isString()
+    .withMessage('password must be a string')
+    .notEmpty()
+    .withMessage('password is required')
+    .isLength({ min: 6, max: 72 })
+    .withMessage('password must be between 6 and 72 characters'),
+  handleValidationResult
+];
+
+router.post('/login', loginValidation, async (req, res, next) => {
   try {
     const { username, password } = req.body;
-    if (!username || !password) {
-      return res.status(400).json({ message: 'username and password are required' });
-    }
 
     const user = await userModel.findByUsername(username);
     if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return next(new AppError(401, 'Invalid credentials'));
     }
 
     const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return next(new AppError(401, 'Invalid credentials'));
     }
 
     const token = jwt.sign(
