@@ -9,6 +9,7 @@ The main goal was to add login with JWT, hash passwords with bcrypt, and protect
 - SQLite
 - JWT (`jsonwebtoken`)
 - bcrypt
+- express-validator
 
 ## How to run
 
@@ -32,6 +33,16 @@ Server runs on port `3000` by default (or the value from `.env`).
   - password: `alice123`
 
 ## Endpoints I implemented
+
+## Validation and error handling
+
+- Added centralized error handler middleware (one place for API errors)
+- Replaced hard-coded error responses in route handlers with `next(error)`
+- Added request validation/sanitization using `express-validator`
+- Validation rules are applied to request bodies for:
+  - `POST /api/auth/login`
+  - `PUT /api/entries/:id`
+  - `PUT /api/users/:id`
 
 ### Authentication
 
